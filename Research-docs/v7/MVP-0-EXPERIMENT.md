@@ -55,6 +55,26 @@ Assessment: [SOLV3R-MULTIVIEW-SOLVER.md](SOLV3R-MULTIVIEW-SOLVER.md). The questi
 - **Licence rail:** nothing produced by the NC arms enters a commercial artifact [registry N-12, I-7].
 - **Cost:** hours on the free RTX 6000 Pro for a 117M-parameter model [registry I-4]; sm_120 compatibility is untested, with the cloud fallback ready [registry C3-8].
 
+## E-08 — Dense-track motion prior: MoGe-4D on our takes (gated on the code and weight release)
+
+Assessment: [MOGE4D-DENSE-4D-TRACKING.md](MOGE4D-DENSE-4D-TRACKING.md). Starts only when weights exist and their licence and data terms have been read [registry M4D-2, M4D-16].
+- **Setup:** the E-01 take (2 GoPros) and one phone-only take of the same performance; 300 frames each, run in overlapping 32-frame windows [registry M4D-9].
+- **Arms:** (a) the E-01 4DGS fit without a motion prior; (b) the same fit with a loss that keeps Gaussians on MoGe-4D tracks of the visible surface; (c) phone-only fit with MoGe-4D depth, pose and tracks as the whole front-end. DINOv2 variant first [registry M4D-6, M4D-9].
+- **Measures:** PSNR and LPIPS on a held-out camera; temporal flicker on the unseen side (frame-to-frame difference on a static region); track drift across window seams in millimetres against the board scale.
+- **Gate:** the prior earns a place only if arm (b) beats (a) on the held-out camera and on flicker. Arm (c) is reported, not gated.
+- **Licence rail:** until the licence is read, NC-track only; nothing enters the commercial dataset [registry N-12].
+- **Cost:** hours on the free RTX 6000 Pro [estimate | 1B+ context encoder at 518×336, A100 timing in registry M4D-8].
+
+## E-09 — Faltwerk codec on a human take (needs the E-01 capture and its per-frame 3DGS)
+
+Assessment: [FALTWERK-4DGS-CODEC.md](FALTWERK-4DGS-CODEC.md). The question: does the MIT codec keep its benchmark rates on our matted human content?
+- **Setup:** E-01 take with a matte; per-frame 3DGS PLY from the E-01 fit as teacher; Faltwerk's rig recipe at a pinned commit [registry FW-5, FW-16].
+- **Arms:** no rate target (quality first); `--rate-target` 40 and 15 Mbit/s [registry FW-8].
+- **Measures:** Mbit/s (all bytes), PSNR and LPIPS on a held-out camera, red/white background check from the recipe, training and encode time on the RTX 6000 Pro; playback FPS in desktop Chrome and in the Quest 3 browser (WebXR) [registry FW-7].
+- **Gate:** adopt as the Export-node format if the quality-first stream stays under ≈133 Mbit/s (the "<1 GB/min" promise) without visible loss on the face [registry FW-11]. Otherwise keep PLY sequences and revisit.
+- **Licence rail:** MIT code; our own capture; no N3DV material in any shown stream [registry FW-2, FW-14].
+- **Cost:** about one working day [estimate | 3–5 h training per 300 frames on consumer GPUs, registry FW-10].
+
 ## Reporting rule
 
 Each experiment ends with a one-page result note added to v7 (tagged claims, linter-clean) and a row update in DATASET-STATUS.md §1. No result note → the experiment did not happen — this page is the antidote to the repo's historical pattern of plans quietly becoming "facts".
