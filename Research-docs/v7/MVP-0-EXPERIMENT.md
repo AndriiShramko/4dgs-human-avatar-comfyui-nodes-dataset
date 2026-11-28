@@ -75,6 +75,17 @@ Assessment: [FALTWERK-4DGS-CODEC.md](FALTWERK-4DGS-CODEC.md). The question: does
 - **Licence rail:** MIT code; our own capture; no N3DV material in any shown stream [registry FW-2, FW-14].
 - **Cost:** about one working day [estimate | 3–5 h training per 300 frames on consumer GPUs, registry FW-10].
 
+## E-10 — Fused RGB + depth + ray latent on people: a WorldVAE-style tokenizer (needs no release from the authors)
+
+Assessment: [WORLDLATENT-UNIFIED-4D-LATENT.md](WORLDLATENT-UNIFIED-4D-LATENT.md). The question: what does putting geometry and camera into the Wan latent cost on faces, and does it separate cleanly?
+- **Setup:** four Wan 2.1 VAE copies (RGB, depth, ray directions, ray moments), encoders frozen, decoders plus a small fusion transformer trained, as described in the paper [registry WL-3]; our own re-implementation on Apache-2.0 parents [registry LB2-11]. Data: the E-01 take with depth and rays rendered from its own 4DGS fit; an NC research multi-view human set may be added for the knowledge-only arm [registry N-12].
+- **Arms:** (a) round trip RGB + depth + rays → latent → all three; (b) rays given, RGB and depth decoded from a masked latent [registry WL-7]; (c) the ridge-projection split of the latent [registry WL-9].
+- **Measures:** PSNR and LPIPS of RGB against the RGB-only Wan VAE on the same frames, reported separately for a face crop; depth AbsRel against the rendered depth; ray angular error; R² of the split.
+- **Gate:** the fused tokenizer replaces PRoPE-only conditioning in Variant 2 planning only if the face-crop loss stays within the paper's whole-frame loss [registry WL-4] and depth round-trips usefully. Otherwise it stays a dataset-format note.
+- **Dataset rail (no gate, do with E-01):** export per-camera depth and Plücker ray maps with every take and record the storage per take [hypothesis | size measured in E-01].
+- **Licence rail:** nothing from WorldLatent itself is used, none is released [registry WL-2]; NC data keeps the result in the knowledge track [registry N-12].
+- **Cost:** days on the free RTX 6000 Pro [hypothesis | the trained part is four VAE decoders plus a 20M fusion module, registry WL-3; sm_120 build untested, registry C3-8].
+
 ## Reporting rule
 
 Each experiment ends with a one-page result note added to v7 (tagged claims, linter-clean) and a row update in DATASET-STATUS.md §1. No result note → the experiment did not happen — this page is the antidote to the repo's historical pattern of plans quietly becoming "facts".
